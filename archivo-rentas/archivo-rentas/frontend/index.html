@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Archivo de Rentas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="in gut">
+    <div class="brand">Archivo<span>/</span>Rentas</div>
+    <div class="sp"></div>
+    <label class="who" for="actor">Trabajando como
+      <select id="actor" aria-label="Usuario activo"></select>
+    </label>
+    <span class="sync" id="sync" role="status">Conectando…</span>
+  </div>
+</header>
+
+<div class="shell gut">
+  <nav class="side" aria-label="Secciones" id="nav">
+    <a href="#panel" data-v="panel">Dashboard</a>
+    <a href="#expedientes" data-v="expedientes">Expedientes</a>
+    <a href="#tickets" data-v="tickets">Tickets <span class="badge" id="bTix" hidden>0</span></a>
+    <a href="#nuevo-ticket" data-v="nuevo-ticket">Crear ticket</a>
+    <a href="#historial" data-v="historial">Historial</a>
+    <a href="#usuarios" data-v="usuarios">Usuarios</a>
+  </nav>
+
+  <main class="main">
+    <div class="banner" id="banner" hidden></div>
+    <div class="empty" id="noDb" hidden>No se pudo conectar con el servidor. Verifica que el backend esté en marcha (npm run dev) y recarga la página.</div>
+
+    <!-- DASHBOARD Y REPORTES -->
+    <section id="v-panel" data-view>
+      <div class="head" style="margin-bottom:16px">
+        <div><p class="eyebrow">Dashboard · Reportes</p><h1>Estado del archivo</h1></div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="card"><h2>Expedientes por tributo</h2><div class="bars" id="barsTrib"></div>
+          <div class="legend"><span><i style="background:var(--navy)"></i>En archivo (color del tributo)</span><span><i style="background:var(--stamp)"></i>Prestados</span></div></div>
+        <div class="card"><h2>Tickets pendientes por tipo</h2><div class="bars" id="barsTipo"></div></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h2>Requieren atención</h2>
+        <p class="note">Préstamos con más de 7 días, tickets abiertos hace más de 3 días y expedientes con datos incompletos.</p>
+        <div class="att" id="att"></div></div>
+      <div class="card" style="margin-top:16px"><h2>Reportes</h2>
+        <p class="note" style="margin-bottom:12px">Descarga los registros como archivo CSV para abrirlos en Excel.</p>
+        <div class="bar" id="exports">
+          <button type="button" class="ghost" data-exp="expedientes">Expedientes</button>
+          <button type="button" class="ghost" data-exp="tickets">Tickets</button>
+          <button type="button" class="ghost" data-exp="historial">Historial</button>
+        </div></div>
+    </section>
+
+    <!-- EXPEDIENTES -->
+    <section id="v-expedientes" data-view hidden>
+      <div class="head" style="margin-bottom:16px">
+        <div><p class="eyebrow">Registro</p><h1>Expedientes</h1><p id="expCount"></p></div>
+        <button type="button" id="btnNuevoExp">Nuevo expediente</button>
+      </div>
+      <div class="bar" style="margin-bottom:14px">
+        <label class="grow" for="qExp">Buscar<input id="qExp" type="search" placeholder="Contribuyente, código, expediente o ubicación"></label>
+        <label class="fix" for="fTrib">Tributo<select id="fTrib"><option value="">Todos</option></select></label>
+        <label class="fix" for="fEst">Estado<select id="fEst"><option value="">Todos</option><option value="archivo">En archivo</option><option value="prestado">Prestados</option></select></label>
+      </div>
+      <p class="note" id="expHint" style="margin-bottom:10px"></p>
+      <div class="list" id="listExp"></div>
+    </section>
+
+    <!-- TICKETS -->
+    <section id="v-tickets" data-view hidden>
+      <div class="head" style="margin-bottom:16px">
+        <div><p class="eyebrow">Pedidos e incidencias</p><h1>Tickets</h1></div>
+        <a href="#nuevo-ticket"><button type="button">Crear ticket</button></a>
+      </div>
+      <div class="bar" style="margin-bottom:14px">
+        <div class="chips" id="chipsTix" role="group" aria-label="Filtrar por estado">
+          <button type="button" class="chip" data-st="" aria-pressed="false">Todos</button>
+          <button type="button" class="chip" data-st="pend" aria-pressed="true">Pendientes</button>
+          <button type="button" class="chip" data-st="abierto" aria-pressed="false">Abiertos</button>
+          <button type="button" class="chip" data-st="en_proceso" aria-pressed="false">En proceso</button>
+          <button type="button" class="chip" data-st="cerrado" aria-pressed="false">Cerrados</button>
+        </div>
+        <label class="grow" for="qTix">Buscar<input id="qTix" type="search" placeholder="Ticket, expediente o solicitante"></label>
+      </div>
+      <div class="list" id="listTix"></div>
+    </section>
+
+    <!-- CREAR TICKET -->
+    <section id="v-nuevo-ticket" data-view hidden>
+      <div class="head" style="margin-bottom:16px"><div><p class="eyebrow">Nuevo pedido</p><h1>Crear ticket</h1><p>Registra un préstamo, una devolución o un problema con un expediente.</p></div></div>
+      <form class="card" id="formTix" style="display:grid;gap:14px;max-width:680px" novalidate>
+        <div class="fgrid">
+          <label for="ntTipo">Tipo de ticket<select id="ntTipo"></select></label>
+          <label for="ntPrio">Prioridad<select id="ntPrio"></select></label>
+        </div>
+        <label for="ntBuscar">Buscar expediente<input id="ntBuscar" type="search" placeholder="Escribe contribuyente, código o número"></label>
+        <label for="ntExp">Expediente<select id="ntExp"></select></label>
+        <label for="ntSol">Solicitante<input id="ntSol" placeholder="Nombre de quien lo pide"></label>
+        <label for="ntDet">Detalle<textarea id="ntDet" placeholder="Qué se necesita o qué falta"></textarea></label>
+        <div class="bar"><button type="submit" id="btnTix">Crear ticket</button><span class="note" id="ntMsg" role="status"></span></div>
+      </form>
+    </section>
+
+    <!-- HISTORIAL -->
+    <section id="v-historial" data-view hidden>
+      <div class="head" style="margin-bottom:16px"><div><p class="eyebrow">Movimientos</p><h1>Historial</h1><p>Cada préstamo, devolución, cambio y ticket queda registrado con fecha y usuario.</p></div></div>
+      <div class="bar" style="margin-bottom:10px">
+        <label class="grow" for="qHist">Buscar<input id="qHist" type="search" placeholder="Expediente, usuario o detalle"></label>
+        <label class="fix" for="fHist">Acción<select id="fHist"><option value="">Todas</option></select></label>
+      </div>
+      <div class="bar" id="histChip" hidden style="margin-bottom:10px"></div>
+      <div class="card"><div class="tl" id="listHist"></div></div>
+    </section>
+
+    <!-- USUARIOS -->
+    <section id="v-usuarios" data-view hidden>
+      <div class="head" style="margin-bottom:16px"><div><p class="eyebrow">Equipo</p><h1>Usuarios</h1><p>Quién usa el sistema y qué puede hacer.</p></div></div>
+      <div class="grid2" style="margin-bottom:16px">
+        <div class="card"><h2>Roles</h2>
+          <div class="att">
+            <div class="row"><span><b>Archivo</b></span><span class="muted">Entrega y recibe expedientes, los registra y los edita</span></div>
+            <div class="row"><span><b>Atención</b></span><span class="muted">Crea tickets y consulta el archivo</span></div>
+            <div class="row"><span><b>Jefatura</b></span><span class="muted">Todo lo anterior y los reportes</span></div>
+          </div>
+          <p class="note" style="margin-top:12px">No hay contraseñas. El usuario elegido arriba identifica quién hace cada movimiento en el historial.</p></div>
+        <form class="card" id="formUsr" style="display:grid;gap:12px;align-content:start" novalidate>
+          <h2>Agregar usuario</h2>
+          <label for="uNombre">Nombre<input id="uNombre" placeholder="Nombre y apellido"></label>
+          <label for="uRol">Rol<select id="uRol"></select></label>
+          <div class="bar"><button type="submit" id="btnUsr">Agregar</button><span class="note" id="uMsg"></span></div>
+        </form>
+      </div>
+      <div class="list" id="listUsr"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Modal: expediente -->
+<div class="modal" id="mExp" hidden role="dialog" aria-modal="true" aria-labelledby="mExpT">
+  <form class="box" id="formExp" novalidate>
+    <h2 id="mExpT">Nuevo expediente</h2>
+    <div class="fgrid">
+      <label for="eNom">Contribuyente<input id="eNom" placeholder="Apellidos y nombres o razón social"></label>
+      <label for="eCod">Código de contribuyente<input id="eCod" placeholder="000457"></label>
+      <label for="eTrib">Tributo<select id="eTrib"></select></label>
+      <label for="ePer">Periodo<input id="ePer" placeholder="2026"></label>
+      <label for="eNro">N.° de expediente<input id="eNro" placeholder="EXP-2026-0001"></label>
+      <label for="eFol">Folios<input id="eFol" type="number" min="0" step="1" value="0" inputmode="numeric"></label>
+    </div>
+    <label for="eUbi">Ubicación en el archivo<input id="eUbi" placeholder="B-3-0457 (estante, nivel, folder)"></label>
+    <p class="note" id="eMsg" role="status"></p>
+    <div class="bar" style="justify-content:flex-end"><button type="button" class="ghost" data-close="mExp">Cancelar</button><button type="submit">Guardar</button></div>
+  </form>
+</div>
+
+<!-- Modal: prestar -->
+<div class="modal" id="mPres" hidden role="dialog" aria-modal="true" aria-labelledby="mPresT">
+  <form class="box" id="formPres" novalidate>
+    <h2 id="mPresT">Prestar expediente</h2>
+    <p class="muted" id="mPresInfo"></p>
+    <label for="pA">Prestar a<input id="pA" placeholder="Nombre de la persona o del área"></label>
+    <label for="pN">Nota (opcional)<input id="pN" placeholder="Motivo del préstamo"></label>
+    <p class="note" id="pMsg" role="status"></p>
+    <div class="bar" style="justify-content:flex-end"><button type="button" class="ghost" data-close="mPres">Cancelar</button><button type="submit">Registrar préstamo</button></div>
+  </form>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

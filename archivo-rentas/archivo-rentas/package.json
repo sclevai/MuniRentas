@@ -1,0 +1,14 @@
+{
+  "name": "archivo-rentas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema de Archivo de Rentas: control de expedientes, préstamos, tickets e historial",
+  "scripts": {
+    "setup": "npm --prefix backend install",
+    "dev": "npm --prefix backend run dev",
+    "start": "npm --prefix backend start",
+    "seed": "npm --prefix backend run seed",
+    "seed:reset": "npm --prefix backend run seed:reset"
+  },
+  "engines": { "node": ">=22.13.0" }
+}
